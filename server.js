@@ -11,6 +11,7 @@ function save(){if(timer)return;timer=setTimeout(async()=>{timer=null;const v=JS
 const clean=s=>String(s||'').replace(/[<>]/g,'').slice(0,24)||'Боец';
 http.createServer((q,r)=>{r.setHeader('Access-Control-Allow-Origin','*');r.setHeader('Access-Control-Allow-Headers','Content-Type');r.setHeader('Content-Type','application/json');
  if(q.method=='OPTIONS')return r.end('{}');
+ if(require('./server-rooms')(q,r))return;
  if(q.url=='/health')return r.end('ok');
  if(q.url=='/api/top'){const board=Object.entries(db.stats).map(([pid,s])=>({...s,champ:Object.values(db.champs).some(c=>c.pid==pid)})).sort((a,b)=>b.best-a.best||b.titles-a.titles).slice(0,20);return r.end(JSON.stringify({champs:db.champs,board}))}
  if(q.url=='/api/result'&&q.method=='POST'){let b='';q.on('data',d=>{b+=d;if(b.length>200000)q.destroy()});q.on('end',()=>{try{const m=JSON.parse(b),pid=String(m.pid||'').slice(0,40);if(!pid)throw 0;const c=db.champs[m.cls];
